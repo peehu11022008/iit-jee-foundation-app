@@ -2,6 +2,7 @@
 import sqlite3
 from pathlib import Path
 
+
 # Find the main project folder
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -9,14 +10,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = BASE_DIR / "questions.db"
 
 
+# PART 1: Database connection
 def get_db_connection():
     connection = sqlite3.connect(DATABASE_PATH)
-
-    # Return database rows like dictionaries
     connection.row_factory = sqlite3.Row
-
     return connection
 
+
+# PART 2: Create questions table
 def create_questions_table():
     connection = get_db_connection()
 
@@ -46,6 +47,7 @@ def init_db():
     create_questions_table()
 
 
+# PART 3: Insert a question
 def insert_question(question):
     connection = get_db_connection()
 
@@ -71,13 +73,29 @@ def insert_question(question):
     return question_id
 
 
+# PART 4: Retrieve all questions
 def get_all_questions():
     connection = get_db_connection()
 
-    questions = connection.execute(
-        "SELECT * FROM questions ORDER BY id"
-    ).fetchall()
+    questions = connection.execute("""
+        SELECT * FROM questions
+        ORDER BY id
+    """).fetchall()
 
     connection.close()
 
     return questions
+
+
+# PART 4: Retrieve one question
+def get_question_by_id(question_id):
+    connection = get_db_connection()
+
+    question = connection.execute("""
+        SELECT * FROM questions
+        WHERE id = ?
+    """, (question_id,)).fetchone()
+
+    connection.close()
+
+    return question
