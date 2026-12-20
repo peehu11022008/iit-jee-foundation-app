@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Answer Feedback</title>
+
+    <style>
+        .solution {
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Answer Feedback</h1>
+
+    <h2>Question</h2>
+    <p>{{ question.question_text }}</p>
+
+    <h3>Your Selected Answer</h3>
+    <p>{{ selected_option }}</p>
+
+    {% if is_correct %}
+        <h2>Correct! Well done!</h2>
+        <p>Your answer is correct.</p>
+    {% else %}
+        <h2>Incorrect. Keep practising!</h2>
+        <p>Your answer is not correct.</p>
+    {% endif %}
+
+    <h3>Correct Answer</h3>
+
+    <p>
+        {{ question.correct_option }}.
+        {{ question["option_" + question.correct_option|lower] }}
+    </p>
+
+    <h2>Step-by-Step Solution</h2>
+
+    <div class="solution">
+        {{ question.solution_steps }}
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('main.practice') }}">
+        Back to Practice
+    </a>
+
+</body>
+</html>

@@ -42,9 +42,26 @@ def create_questions_table():
     connection.commit()
     connection.close()
 
+def create_attempts_table():
+    connection = get_db_connection()
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            question_id INTEGER NOT NULL,
+            selected_option TEXT NOT NULL,
+            is_correct INTEGER NOT NULL,
+            attempted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (question_id) REFERENCES questions(id)
+        )
+    """)
+
+    connection.commit()
+    connection.close()
 
 def init_db():
     create_questions_table()
+    create_attempts_table()
 
 
 # PART 3: Insert a question
@@ -99,3 +116,104 @@ def get_question_by_id(question_id):
     connection.close()
 
     return question
+
+# PART 5: Retrieve questions using filters
+def get_filtered_questions(
+    class_level=None,
+    subject=None,
+    chapter=None,
+    concept_tag=None
+):
+    connection = get_db_connection()
+
+    query = "SELECT * FROM questions WHERE 1=1"
+    parameters = []
+
+    # Apply class filter
+    if class_level is not None:
+        query += " AND class_level = ?"
+        parameters.append(class_level)
+
+    # Apply subject filter
+    if subject:
+        query += " AND subject = ?"
+        parameters.append(subject)
+
+    # Apply chapter filter
+    if chapter:
+        query += " AND chapter = ?"
+        parameters.append(chapter)
+
+    # Apply concept filter
+    if concept_tag:
+        query += " AND concept_tag = ?"
+        parameters.append(concept_tag)
+
+    query += " ORDER BY id"
+
+    questions = connection.execute(
+        query,
+        parameters
+    ).fetchall()
+
+    connection.close()
+
+    return questions
+
+# PART 6: Get available filter options
+def get_filter_options():
+    connection = get_db_connection()
+
+    classes = connection.execute("""
+        SELECT DISTINCT class_level
+        FROM questions
+        ORDER BY class_level
+    """).fetchall()
+
+    subjects = connection.execute("""
+        SELECT DISTINCT subject
+        FROM questions
+        ORDER BY subject
+    """).fetchall()
+
+    chapters = connection.execute("""
+        SELECT DISTINCT chapter
+        FROM questions
+        ORDER BY chapter
+    """).fetchall()
+
+    concepts = connection.execute("""
+        SELECT DISTINCT concept_tag
+        FROM questions
+        ORDER BY concept_tag
+    """).fetchall()
+
+    connection.close()
+
+    return {
+        "classes": [row["class_level"] for row in classes],
+        "subjects": [row["subject"] for row in subjects],
+        "chapters": [row["chapter"] for row in chapters],
+        "concepts": [row["concept_tag"] for row in concepts]
+    }
+def record_attempt(question_id, selected_option, is_correct):
+    connection = get_db_connection()
+
+    cursor = connection.execute("""
+        INSERT INTO attempts (
+            question_id,
+            selected_option,
+            is_correct
+        )
+        VALUES (?, ?, ?)
+    """, (
+        question_id,
+        selected_option,
+        int(is_correct)
+    ))
+
+    connection.commit()
+    attempt_id = cursor.lastrowid
+    connection.close()
+
+    return attempt_id

@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concept Practice</title>
+</head>
+
+<body>
+
+    <h1>Concept Practice Mode</h1>
+
+    <p>Select your preferred filters to find questions.</p>
+
+    <hr>
+
+    <form method="GET" action="{{ url_for('main.practice') }}">
+
+        <label for="class_level">Select Class:</label>
+
+        <select name="class_level" id="class_level">
+            <option value="">All Classes</option>
+
+            {% for class_level in filter_options.classes %}
+                <option value="{{ class_level }}"
+                    {% if selected_class == class_level %}selected{% endif %}>
+                    Class {{ class_level }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label for="subject">Select Subject:</label>
+
+        <select name="subject" id="subject">
+            <option value="">All Subjects</option>
+
+            {% for subject in filter_options.subjects %}
+                <option value="{{ subject }}"
+                    {% if selected_subject == subject %}selected{% endif %}>
+                    {{ subject }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label for="chapter">Select Chapter:</label>
+
+        <select name="chapter" id="chapter">
+            <option value="">All Chapters</option>
+
+            {% for chapter in filter_options.chapters %}
+                <option value="{{ chapter }}"
+                    {% if selected_chapter == chapter %}selected{% endif %}>
+                    {{ chapter }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label for="concept_tag">Select Concept:</label>
+
+        <select name="concept_tag" id="concept_tag">
+            <option value="">All Concepts</option>
+
+            {% for concept in filter_options.concepts %}
+                <option value="{{ concept }}"
+                    {% if selected_concept == concept %}selected{% endif %}>
+                    {{ concept }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="{{ url_for('main.practice') }}">Clear Filters</a>
+
+    </form>
+
+    <hr>
+
+    <h2>Available Questions</h2>
+
+    <p>Total Matching Questions: {{ questions|length }}</p>
+
+    {% if questions %}
+
+        {% for question in questions %}
+
+            <div>
+
+                <h3>Question {{ loop.index }}</h3>
+
+                <p>{{ question.question_text }}</p>
+
+                <form action="{{ url_for('main.submit_answer') }}" method="POST">
+
+    <input
+        type="hidden"
+        name="question_id"
+        value="{{ question.id }}"
+    >
+
+    <p><strong>Select your answer:</strong></p>
+
+    <label>
+        <input type="radio" name="selected_option" value="A" required>
+        A. {{ question.option_a }}
+    </label>
+
+    <br>
+
+    <label>
+        <input type="radio" name="selected_option" value="B">
+        B. {{ question.option_b }}
+    </label>
+
+    <br>
+
+    <label>
+        <input type="radio" name="selected_option" value="C">
+        C. {{ question.option_c }}
+    </label>
+
+    <br>
+
+    <label>
+        <input type="radio" name="selected_option" value="D">
+        D. {{ question.option_d }}
+    </label>
+
+    <br><br>
+
+    <button type="submit">Submit Answer</button>
+
+</form>
+
+                <p>
+                    <strong>Class:</strong> {{ question.class_level }} |
+                    <strong>Subject:</strong> {{ question.subject }}
+                </p>
+
+                <p>
+                    <strong>Chapter:</strong> {{ question.chapter }}
+                </p>
+
+                <p>
+                    <strong>Concept:</strong> {{ question.concept_tag }}
+                </p>
+
+                <p>
+                    <strong>Difficulty:</strong> {{ question.difficulty }}
+                </p>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No questions match your selected filters.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('main.home') }}">Back to Homepage</a>
+
+</body>
+
+</html>
