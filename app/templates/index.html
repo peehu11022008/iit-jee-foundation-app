@@ -24,6 +24,54 @@
 
     <p>Classes: 8, 9 and 10</p>
 
+    <hr>
+
+    <h2>Question Bank</h2>
+
+    <p>Total Questions: {{ questions|length }}</p>
+
+    {% if questions %}
+
+        {% for question in questions %}
+
+            <div>
+
+                <h3>Question {{ loop.index }}</h3>
+
+                <p>{{ question.question_text }}</p>
+
+                <ul>
+                    <li>A. {{ question.option_a }}</li>
+                    <li>B. {{ question.option_b }}</li>
+                    <li>C. {{ question.option_c }}</li>
+                    <li>D. {{ question.option_d }}</li>
+                </ul>
+
+                <p>
+                    <strong>Class:</strong> {{ question.class_level }} |
+                    <strong>Subject:</strong> {{ question.subject }}
+                </p>
+
+                <p>
+                    <strong>Chapter:</strong> {{ question.chapter }}
+                </p>
+
+                <p>
+                    <strong>Difficulty:</strong> {{ question.difficulty }}
+                </p>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No questions available in the question bank.</p>
+
+    {% endif %}
+
 </body>
 
 </html>
